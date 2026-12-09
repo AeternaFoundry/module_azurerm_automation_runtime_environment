@@ -11,6 +11,11 @@ Optional:
     - description
     - runtime_default_packages
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -22,6 +27,53 @@ EOT
     description              = optional(string)
     runtime_default_packages = optional(map(string))
     tags                     = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_runtime_environments : (
+        length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_runtime_environments : (
+        contains(["Python", "PowerShell"], v.runtime_language)
+      )
+    ])
+    error_message = "must be one of: Python, PowerShell"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_runtime_environments : (
+        length(v.runtime_version) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_runtime_environments : (
+        v.description == null || (length(v.description) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_runtime_environments : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

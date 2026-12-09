@@ -9,5 +9,15 @@ resource "azurerm_automation_runtime_environment" "automation_runtime_environmen
   description              = each.value.description
   runtime_default_packages = each.value.runtime_default_packages
   tags                     = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
